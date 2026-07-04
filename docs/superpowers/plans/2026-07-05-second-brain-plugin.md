@@ -46,7 +46,9 @@ second-brain/
   skills/end-session/SKILL.md       # Task 5
   skills/start-session/SKILL.md     # Task 6
   skills/analyze/SKILL.md           # Task 7
-  README.md                         # Task 8
+  README.md                         # Task 8 — English (primary)
+  README.ko.md                      # Task 8 — Korean translation
+  LICENSE                           # Task 8 — MIT
 ```
 
 ---
@@ -580,13 +582,15 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 - [ ] **Step 4: Validate**
 
-Run: `claude plugin validate .`
-Expected: validation passes (manifest + marketplace + hooks schema OK). If the `claude plugin` subcommand is unavailable in the installed CLI version, fall back to: `bash -c 'for f in .claude-plugin/plugin.json .claude-plugin/marketplace.json hooks/hooks.json; do python3 -m json.tool "$f" >/dev/null && echo "$f ok"; done'` — all three `ok`.
+Run: `claude plugin validate .` (non-strict) — Expected: passes, exit 0. Also run `claude plugin validate . --strict` — Expected: exactly ONE warning (missing `version`), which is intentional per the Global Constraint (omit `version` → per-commit auto-updates); any other warning is a defect.
 
-- [ ] **Step 5: Local install checkpoint (one-time, interactive — flag for the user if running as a subagent)**
+- [ ] **Step 5: Headless install checkpoint (fully automated)**
 
-In an interactive Claude Code session: `/plugin marketplace add /Users/tylerrr/Documents/GitHub/second-brain` then `/plugin install second-brain@second-brain`.
-Expected: install succeeds; `/help` lists `second-brain:` commands once skills exist (after Task 4 they will). This registers the local marketplace used by all later QA steps.
+```bash
+claude plugin marketplace add /Users/tylerrr/Documents/GitHub/second-brain && \
+claude plugin install second-brain@second-brain && echo INSTALL-OK
+```
+Expected: `INSTALL-OK`. Registers the local marketplace + plugin. Later QA uses `claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain` for the edit-test loop (loads the working tree directly, no reinstall needed).
 
 - [ ] **Step 6: Commit**
 
@@ -657,7 +661,12 @@ git -C /tmp/sb-qa/vault/repo-a init -q -b main && git -C /tmp/sb-qa/vault/repo-a
 git -C /tmp/sb-qa/vault/repo-b init -q -b main && git -C /tmp/sb-qa/vault/repo-b -c user.email=t@t -c user.name=t commit -q --allow-empty -m "init b"
 ```
 
-From `/tmp/sb-qa/vault`, run in a Claude Code session with the plugin installed (Task 3 Step 5): `/second-brain:setup`, confirm the detected vault.
+Run headless:
+
+```bash
+cd /tmp/sb-qa/vault && claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain --permission-mode acceptEdits --allowedTools Bash "/second-brain:setup — the vault is the current working directory; proceed without asking for confirmation"
+```
+
 Then assert:
 
 ```bash
@@ -730,7 +739,12 @@ In the Task 4 scratch vault, do real work first:
 cd /tmp/sb-qa/vault/repo-a && echo 'hello' > feature.txt && git add . && git -c user.email=t@t -c user.name=t commit -q -m "feat: add feature.txt"
 ```
 
-In a Claude session from `/tmp/sb-qa/vault/repo-a` (plugin installed): do a trivial edit task, then `/second-brain:end-session`.
+Run headless (one prompt does trivial work, then the checkpoint, with the intent stated):
+
+```bash
+cd /tmp/sb-qa/vault/repo-a && claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain --permission-mode acceptEdits --allowedTools Bash "Append a comment line to feature.txt and commit as 'chore: note'. Then run /second-brain:end-session. My stated next step (intent): wire feature.txt into the CLI."
+```
+
 Assert:
 
 ```bash
@@ -740,7 +754,7 @@ grep -q "^last_handoff_commit: $(git -C /tmp/sb-qa/vault/repo-a rev-parse --shor
 bash -c "! grep -Eq '\[x\].*needs check' '$N'" && echo QA-OK
 ```
 Expected: `QA-OK` — Thread cites the real commit, anchor == HEAD, no milestone box was checked.
-**Zero-change control:** in a fresh session in `repo-b` (no work done), run `/second-brain:end-session` → expected behavior: it asks what was touched / records nothing fabricated; `Projects/repo-b.md` Thread must still say `never handed off yet` OR contain only truthful "no changes" content — it must NOT invent commits or milestones.
+**Zero-change control (headless):** `cd /tmp/sb-qa/vault/repo-b && claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain --permission-mode acceptEdits --allowedTools Bash "/second-brain:end-session"` → expected: since nothing was touched and headless can't ask, the output must state it cannot determine session work (not guess); `Projects/repo-b.md` Thread must still say `never handed off yet` OR contain only truthful "no changes" content — it must NOT invent commits or milestones.
 
 - [ ] **Step 3: Commit**
 
@@ -796,15 +810,19 @@ Read-only. Restores context; writes nothing.
 
 - [ ] **Step 2: QA — resume + drift flag**
 
-In a Claude session from `/tmp/sb-qa/vault/repo-a` (after Task 5's QA handoff): `/second-brain:start-session`.
-Expected output contains: the Last-handoff content citing `feat: add feature.txt`, the Next intent recorded in Task 5, and NO stale warning.
+Run headless (after Task 5's QA handoff), capturing output:
+
+```bash
+cd /tmp/sb-qa/vault/repo-a && claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain --allowedTools Bash "/second-brain:start-session" | tee /tmp/sb-qa/start1.out
+```
+Expected in `start1.out`: the Last-handoff content citing the Task 5 commit, the Next intent recorded in Task 5, and NO stale warning.
 Then create drift and re-check:
 
 ```bash
 cd /tmp/sb-qa/vault/repo-a && echo more >> feature.txt && git -c user.email=t@t -c user.name=t commit -qam "feat: outside-session commit"
 ```
 
-New session, `/second-brain:start-session` → expected: "⚠️ 1 commit since last handoff" + the subject `feat: outside-session commit`. In `repo-b` (stub, anchor `none`) → expected: "never handed off yet" + `/second-brain:analyze repo-b` recommendation. Verify nothing was written: `git -C /tmp/sb-qa/vault status` shows no note changes after start-session runs (Projects/ is not a repo — instead verify note mtimes unchanged: `stat -f %m /tmp/sb-qa/vault/Projects/repo-a.md` before/after identical).
+Re-run the same headless command into `start2.out` → expected: "1 commit since last handoff" warning + the subject `feat: outside-session commit`. From `repo-b` (stub, anchor `none`) → expected output: "never handed off yet" + `/second-brain:analyze repo-b` recommendation. Verify nothing was written: `git -C /tmp/sb-qa/vault status` shows no note changes after start-session runs (Projects/ is not a repo — instead verify note mtimes unchanged: `stat -f %m /tmp/sb-qa/vault/Projects/repo-a.md` before/after identical).
 
 - [ ] **Step 3: Commit**
 
@@ -868,7 +886,12 @@ mkdir -p "$R/src" && printf 'export function csvExport(rows){ return rows.map(r=
 cd "$R" && git add . && git -c user.email=t@t -c user.name=t commit -qam "feat: csv export + readme"
 ```
 
-(README claims Login is ready; no login code exists.) In a Claude session: `/second-brain:analyze repo-b`.
+(README claims Login is ready; no login code exists.) Run headless:
+
+```bash
+cd /tmp/sb-qa/vault && claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain --permission-mode acceptEdits --allowedTools Bash "/second-brain:analyze repo-b"
+```
+
 Assert:
 
 ```bash
@@ -891,16 +914,18 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 ---
 
-### Task 8: README + end-to-end QA
+### Task 8: README (en + ko) + LICENSE + end-to-end QA
 
 **Files:**
-- Create: `README.md`
+- Create: `README.md` (English, primary)
+- Create: `README.ko.md` (Korean, full translation)
+- Create: `LICENSE` (MIT)
 
 **Interfaces:**
 - Consumes: everything above.
-- Produces: the public tutorial + security disclosure; a fully QA'd v1.
+- Produces: the public tutorial + security disclosure (both languages) + license; a fully QA'd v1.
 
-- [ ] **Step 1: Create `README.md`**
+- [ ] **Step 1: Create `README.md`** — English primary. The FIRST line of the file must be the language switcher: `**English** · [한국어](./README.ko.md)`, followed by a blank line, then this content:
 
 ```markdown
 # 🧠 second-brain
@@ -954,7 +979,41 @@ This plugin ships a **Stop hook that runs a shell script after every Claude Code
 
 ## License
 
-MIT
+MIT — see [LICENSE](./LICENSE).
+```
+
+- [ ] **Step 1b: Create `README.ko.md`** — a faithful Korean translation of `README.md`, same section structure and same tables. Fixed requirements:
+  - First line: `[English](./README.md) · **한국어**`, then a blank line.
+  - Title: `# 🧠 second-brain` (unchanged).
+  - The bilingual banner block appears verbatim (both EN and KR lines, exactly as in README.md).
+  - Code blocks, commands (`/second-brain:*`), file paths, and the install snippet stay EXACTLY as in the English version — translate only prose.
+  - Section headings translated naturally (e.g. "The cycle" → "사이클", "How it stays honest" → "정직함을 지키는 방법", "Security disclosure" → "보안 공개", "Notes" → "참고", "License" → "라이선스").
+  - Tone: plain, direct Korean — no machine-translation stiffness.
+
+- [ ] **Step 1c: Create `LICENSE`** — standard MIT text, verbatim:
+
+```
+MIT License
+
+Copyright (c) 2026 tylerrr
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 - [ ] **Step 2: Full test suite green**
@@ -969,7 +1028,7 @@ rm -rf /tmp/sb-e2e && mkdir -p /tmp/sb-e2e/vault/app
 cd /tmp/sb-e2e/vault/app && git init -q -b main && printf 'console.log("hi")\n' > index.js && git add . && git -c user.email=t@t -c user.name=t commit -qm "init app"
 ```
 
-In Claude sessions from `/tmp/sb-e2e/vault`: ① `/second-brain:setup` → scaffold+stub OK → ② `/second-brain:analyze app` → cited note → ③ make a real change + commit, `/second-brain:end-session` → thread cites it, anchor set → ④ commit once more outside, new session `/second-brain:start-session` → brief + "1 commit since last handoff ⚠️".
+Run each leg headless from `/tmp/sb-e2e/vault` with `claude -p --plugin-dir /Users/tylerrr/Documents/GitHub/second-brain --permission-mode acceptEdits --allowedTools Bash "<prompt>"` (same pattern as Tasks 4–7): ① `/second-brain:setup` (vault = cwd, no confirmation) → scaffold+stub OK → ② `/second-brain:analyze app` → cited note → ③ "make a real change to app, commit it, then /second-brain:end-session; next intent: add tests" → thread cites it, anchor set → ④ commit once more via plain git, then `/second-brain:start-session` → brief + "1 commit since last handoff" warning.
 Expected: all four behaviors as stated; any deviation → fix the relevant SKILL.md and re-run that leg.
 
 - [ ] **Step 4: Commit**

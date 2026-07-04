@@ -1,0 +1,5 @@
+{
+  "name": "second-brain",
+  "description": "Honest session handoff + project memory for Claude Code — context anchored to git facts, progress only with evidence, never guessed.",
+  "author": { "name": "tylerrr" }
+}
