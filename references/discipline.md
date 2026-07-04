@@ -7,7 +7,7 @@
 
 1. Identify the repo(s) actually touched this session. Unsure → ASK the user. Never guess.
 2. `Last:` records what happened as citable facts only:
-   - commits: hash + subject (from `git log`)
+   - commits: hash + subject (from `git log`) — ALL commits since `last_handoff_commit`, not just this conversation turn's work
    - files changed (from this session's edits / `git diff --stat`)
    - tests actually run, with their result
    - decisions the user explicitly made in conversation (attribute them: "user decided …")
