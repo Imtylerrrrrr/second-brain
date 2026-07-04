@@ -1,0 +1,12 @@
+{
+  "name": "second-brain",
+  "owner": { "name": "tylerrr" },
+  "description": "Honest session handoff + project memory for Claude Code — context anchored to git facts, progress only with evidence, never guessed.",
+  "plugins": [
+    {
+      "name": "second-brain",
+      "source": "./",
+      "description": "Honest session handoff + project memory for Claude Code — context anchored to git facts, progress only with evidence, never guessed."
+    }
+  ]
+}
