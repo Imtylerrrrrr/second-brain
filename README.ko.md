@@ -13,7 +13,6 @@ Claude Code는 세션이 끝나면 모든 걸 잊어버립니다. 기존 메모�
 
 **이 도구가 스스로에게 강제하는 규칙 — 스킬이 런타임에 그대로 따르는 문장입니다:**
 
-> ⚠️ Facts must cite real evidence — a commit, a file, a passing test. Intentions must be labeled as intentions. No evidence → write "needs check." Never invent work to look complete.
 > ⚠️ 사실은 실제 근거(커밋·파일·통과 테스트)를 인용해야 한다. 의도는 의도라고 표기한다. 근거 없으면 "확인 필요". 지어내지 말 것.
 
 ## 사이클
