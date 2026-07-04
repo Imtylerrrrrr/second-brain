@@ -2,6 +2,11 @@
 
 # 🧠 second-brain
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-MIT-97CA00?style=for-the-badge&labelColor=3C3C3C" alt="License: MIT"></a>&nbsp;
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/PLUGIN-CLAUDE_CODE-D97757?style=for-the-badge&labelColor=3C3C3C" alt="Claude Code plugin"></a>
+</p>
+
 **Claude Code를 위한 정직한 세션 인계 + 프로젝트 메모리.**
 
 Claude Code는 세션이 끝나면 모든 걸 잊어버립니다. 기존 메모리 도구들은 모델이 *기억하는* 내용을 압축할 뿐이라 틀릴 수 있습니다. second-brain은 git에 근거해 *실제로 일어난 일*을 기록합니다.

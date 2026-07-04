@@ -2,6 +2,11 @@
 
 # 🧠 second-brain
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/LICENSE-MIT-97CA00?style=for-the-badge&labelColor=3C3C3C" alt="License: MIT"></a>&nbsp;
+  <a href="https://claude.com/claude-code"><img src="https://img.shields.io/badge/PLUGIN-CLAUDE_CODE-D97757?style=for-the-badge&labelColor=3C3C3C" alt="Claude Code plugin"></a>
+</p>
+
 **Honest session handoff + project memory for Claude Code.**
 
 Claude Code forgets everything when a session ends. Existing memory tools compress what the model *remembers* — which can be wrong. second-brain records what *actually happened*, anchored to git:
