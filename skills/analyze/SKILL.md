@@ -11,7 +11,7 @@ The evidence engine. Follow the discipline below EXACTLY — Part 2 governs this
 
 ## Steps
 
-1. **Resolve the repo:** the argument, else cwd, else ask. Locate its note in `<vault>/Projects/` by frontmatter `repo:` match; missing → create from `Projects/_TEMPLATE.md`; auto-stub → this is an onboarding run.
+1. **Locate the vault** (cwd or ancestors containing `Projects/Dashboard.md`; else registered vaults in `~/.claude/second-brain/vaults`, ask if several; none → "run /second-brain:setup first"). **Resolve the repo:** the argument, else cwd, else ask. Locate its note in `<vault>/Projects/` by frontmatter `repo:` match; missing → create from `Projects/_TEMPLATE.md`; auto-stub → this is an onboarding run.
 2. **Read the evidence, in Part 2 order:** README/docs → manifest → source tree → tests (run them only if cheap and safe — a test suite, not a deploy) → `git -C <repo> log --oneline -30` → open PRs/issues via `gh` if available.
 3. **Write the note:**
    - `## 📌 One-liner` from what the code actually is.
