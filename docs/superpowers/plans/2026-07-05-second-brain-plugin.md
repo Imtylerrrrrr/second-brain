@@ -46,7 +46,9 @@ second-brain/
   skills/end-session/SKILL.md       # Task 5
   skills/start-session/SKILL.md     # Task 6
   skills/analyze/SKILL.md           # Task 7
-  README.md                         # Task 8
+  README.md                         # Task 8 — English (primary)
+  README.ko.md                      # Task 8 — Korean translation
+  LICENSE                           # Task 8 — MIT
 ```
 
 ---
@@ -580,8 +582,7 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 - [ ] **Step 4: Validate**
 
-Run: `claude plugin validate . --strict`
-Expected: passes, exit 0 (checks plugin.json, marketplace.json, hooks.json schemas + skill frontmatter).
+Run: `claude plugin validate .` (non-strict) — Expected: passes, exit 0. Also run `claude plugin validate . --strict` — Expected: exactly ONE warning (missing `version`), which is intentional per the Global Constraint (omit `version` → per-commit auto-updates); any other warning is a defect.
 
 - [ ] **Step 5: Headless install checkpoint (fully automated)**
 
@@ -913,16 +914,18 @@ Co-Authored-By: Claude Fable 5 <noreply@anthropic.com>"
 
 ---
 
-### Task 8: README + end-to-end QA
+### Task 8: README (en + ko) + LICENSE + end-to-end QA
 
 **Files:**
-- Create: `README.md`
+- Create: `README.md` (English, primary)
+- Create: `README.ko.md` (Korean, full translation)
+- Create: `LICENSE` (MIT)
 
 **Interfaces:**
 - Consumes: everything above.
-- Produces: the public tutorial + security disclosure; a fully QA'd v1.
+- Produces: the public tutorial + security disclosure (both languages) + license; a fully QA'd v1.
 
-- [ ] **Step 1: Create `README.md`**
+- [ ] **Step 1: Create `README.md`** — English primary. The FIRST line of the file must be the language switcher: `**English** · [한국어](./README.ko.md)`, followed by a blank line, then this content:
 
 ```markdown
 # 🧠 second-brain
@@ -976,7 +979,41 @@ This plugin ships a **Stop hook that runs a shell script after every Claude Code
 
 ## License
 
-MIT
+MIT — see [LICENSE](./LICENSE).
+```
+
+- [ ] **Step 1b: Create `README.ko.md`** — a faithful Korean translation of `README.md`, same section structure and same tables. Fixed requirements:
+  - First line: `[English](./README.md) · **한국어**`, then a blank line.
+  - Title: `# 🧠 second-brain` (unchanged).
+  - The bilingual banner block appears verbatim (both EN and KR lines, exactly as in README.md).
+  - Code blocks, commands (`/second-brain:*`), file paths, and the install snippet stay EXACTLY as in the English version — translate only prose.
+  - Section headings translated naturally (e.g. "The cycle" → "사이클", "How it stays honest" → "정직함을 지키는 방법", "Security disclosure" → "보안 공개", "Notes" → "참고", "License" → "라이선스").
+  - Tone: plain, direct Korean — no machine-translation stiffness.
+
+- [ ] **Step 1c: Create `LICENSE`** — standard MIT text, verbatim:
+
+```
+MIT License
+
+Copyright (c) 2026 tylerrr
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
 ```
 
 - [ ] **Step 2: Full test suite green**

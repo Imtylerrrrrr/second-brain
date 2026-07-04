@@ -110,7 +110,9 @@ second-brain/
     Projects/{Dashboard,_PROTOCOL,_TEMPLATE}.md
     CLAUDE-block.md               # delimited block merged into the vault CLAUDE.md
   docs/specs/                     # this spec
-  README.md                       # doubles as the tutorial + security disclosure
+  README.md                       # tutorial + security disclosure (English, primary)
+  README.ko.md                    # Korean translation
+  LICENSE                         # MIT
 ```
 
 ## 5. Components — the 4 skills (2 modules)
