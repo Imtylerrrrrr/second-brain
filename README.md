@@ -21,7 +21,7 @@ Claude Code forgets everything when a session ends. Existing memory tools compre
 ## Install
 
 ```
-/plugin marketplace add <owner>/second-brain
+/plugin marketplace add Imtylerrrrrr/second-brain
 /plugin install second-brain@second-brain
 ```
 
@@ -29,7 +29,7 @@ Then from the folder that contains your git repos: `/second-brain:setup`
 
 ## How it stays honest
 
-- **Two layers.** A pure-bash Stop hook records raw git facts (`_AUTO_status.md`) after every session — no LLM, never stale. The narrative layer (thread, milestones) is written only by explicit commands under strict rules.
+- **Two layers.** A pure-bash Stop hook records raw git facts (`_AUTO_status.md`) after every session (best-effort — `end-session` always syncs explicitly) — no LLM, never stale. The narrative layer (thread, milestones) is written only by explicit commands under strict rules.
 - **Git-anchored handoffs.** `end-session` may only record commits, files, and tests that exist — and stamps the HEAD hash. `start-session` diffs HEAD against that anchor, so staleness is measured, not vibes.
 - **Evidence-gated milestones.** Only `analyze` checks a box, only with an inline citation. README claims are not evidence; code wins. No "45% done" — ever.
 
@@ -47,7 +47,7 @@ This plugin ships a **Stop hook that runs a shell script after every Claude Code
 
 - **Obsidian optional.** Everything is plain markdown with standard links. Obsidian users can switch to wikilinks freely — sync only reads frontmatter.
 - **Windows:** requires WSL or git-bash (the sync script is bash).
-- **Skipped `end-session`?** Git facts still land via the hook; the anchor diff will show the gap at your next `start-session`.
+- **Skipped `end-session`?** Git facts still land via the best-effort hook; the anchor diff will show the gap at your next `start-session`.
 
 ## License
 

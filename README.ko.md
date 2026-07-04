@@ -21,7 +21,7 @@ Claude Code는 세션이 끝나면 모든 걸 잊어버립니다. 기존 메모�
 ## 설치
 
 ```
-/plugin marketplace add <owner>/second-brain
+/plugin marketplace add Imtylerrrrrr/second-brain
 /plugin install second-brain@second-brain
 ```
 
@@ -29,7 +29,7 @@ Claude Code는 세션이 끝나면 모든 걸 잊어버립니다. 기존 메모�
 
 ## 정직함을 지키는 방법
 
-- **두 개의 레이어.** 순수 bash로 만든 Stop 훅이 매 세션 종료 후 날것의 git 사실을 기록합니다(`_AUTO_status.md`) — LLM을 거치지 않으니 낡을 일이 없습니다. 서사 레이어(스레드, 마일스톤)는 엄격한 규칙 아래 명시적 커맨드로만 작성됩니다.
+- **두 개의 레이어.** 순수 bash로 만든 Stop 훅이 매 세션 종료 후(최선 노력 방식 — `end-session`이 항상 명시적으로 동기화) 날것의 git 사실을 기록합니다(`_AUTO_status.md`) — LLM을 거치지 않으니 낡을 일이 없습니다. 서사 레이어(스레드, 마일스톤)는 엄격한 규칙 아래 명시적 커맨드로만 작성됩니다.
 - **git에 고정된 인계.** `end-session`은 실제로 존재하는 커밋·파일·테스트만 기록할 수 있고, 그 시점의 HEAD 해시를 찍어둡니다. `start-session`은 이 앵커와 현재 HEAD를 비교하므로, 낡았는지 여부는 감이 아니라 측정값입니다.
 - **근거 없이는 마일스톤도 없다.** 체크박스는 오직 `analyze`만, 그것도 인라인 인용이 있어야 채울 수 있습니다. README에 적혀 있다고 근거가 되는 건 아니고, 코드가 기준입니다. "45% 완료" 같은 건 절대 없습니다.
 
@@ -47,7 +47,7 @@ Claude Code는 세션이 끝나면 모든 걸 잊어버립니다. 기존 메모�
 
 - **Obsidian은 선택사항입니다.** 모든 파일은 표준 링크를 쓰는 일반 마크다운입니다. Obsidian 사용자는 위키링크로 자유롭게 바꿔도 됩니다 — sync는 frontmatter만 읽습니다.
 - **Windows:** WSL이나 git-bash가 필요합니다(sync 스크립트가 bash라서요).
-- **`end-session`을 건너뛰었다면?** git 사실은 훅을 통해 어차피 기록됩니다. 다음 `start-session`에서 앵커 비교로 그 공백이 드러납니다.
+- **`end-session`을 건너뛰었다면?** git 사실은 최선 노력 방식의 훅을 통해 어차피 기록됩니다. 다음 `start-session`에서 앵커 비교로 그 공백이 드러납니다.
 
 ## 라이선스
 

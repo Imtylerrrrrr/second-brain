@@ -11,7 +11,7 @@ Git-anchored write. Follow the discipline below EXACTLY — Part 1 governs this 
 
 ## Steps
 
-1. **Locate the vault** (cwd or ancestors containing `Projects/Dashboard.md`; else registered vaults in `~/.claude/second-brain/vaults`; none → "run /second-brain:setup first").
+1. **Locate the vault** (cwd or ancestors containing `Projects/Dashboard.md`; else registered vaults in `~/.claude/second-brain/vaults`, ask if several; none → "run /second-brain:setup first").
 2. **Which repo(s) were touched this session?** Evidence: this conversation's work + `git -C <repo> status -sb` + `git -C <repo> log --oneline -10`. Cannot tell → ASK the user; never guess.
 3. For each touched repo, **update `Projects/<repo>.md`** per Part 1:
    - `## ▶ Thread` → `Last:` cited facts — ALL commits since that note's `last_handoff_commit` (hash+subject via `git log <last_handoff_commit>..HEAD --oneline`, or the full log if `last_handoff_commit: none`), not just commits made in this conversation turn; plus files changed, tests run, user decisions; `Next:` the user's stated intent (ask if unstated).

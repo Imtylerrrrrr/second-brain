@@ -8,7 +8,7 @@ bad() { FAIL=$((FAIL+1)); echo "  FAIL- $1"; }
 check() { local d="$1"; shift; if "$@" >/dev/null 2>&1; then ok "$d"; else bad "$d"; fi; }
 
 BANNER='Facts must cite real evidence'
-for f in references/discipline.md templates/Projects/_PROTOCOL.md templates/CLAUDE-block.md; do
+for f in references/discipline.md templates/Projects/_PROTOCOL.md templates/CLAUDE-block.md README.md README.ko.md; do
   check "banner in $f"        grep -q "$BANNER" "$ROOT/$f"
   check "KR banner in $f"     grep -q '사실은 실제 근거' "$ROOT/$f"
 done
